@@ -1,0 +1,62 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docker-box:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # TODO: Matrix Geospatial.
+      #   * As independent dimension? (Across all databases.)
+      #   * Or limited set in db dimension? (E.g., mysql-gis, postgresql-gis.)
+      # TODO: Matrix supported DB major versions.
+      # TODO: Can ubuntu-free-threading be moved into this matrix?
+      matrix:
+        python-version:
+          - '3.15'
+        db-type:
+        - mariadb
+        - mysql
+        - oracle
+        - postgresql
+        - sqlite
+    name: Ubuntu, ${{ matrix.db-type }}, Python ${{ matrix.python-version }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: django-docker-box
+    env:
+      PYTHON_VERSION: ${{ matrix.python-version }}
+    steps:
+      - name: Checkout django
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: django/django
+          path: django
+      - name: Checkout django-docker-box
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # repository: django/django-docker-box
+          path: django-docker-box
+      - name: Build test container
+        run: docker compose build ${{ matrix.db-type }}
+      - name: Run Django tests
+        env:
+          # Avoid cloning test dbs on mariadb and mysql (django-docker-box#80).
+          EXTRA_OPTIONS: ${{ ( matrix.db-type == 'mariadb' || matrix.db-type == 'mysql' ) && ' --parallel=1' || '' }}
+        run: |
+          docker compose run --rm ${{ matrix.db-type }} -v2 --noinput $EXTRA_OPTIONS inspectdb extra_regress
