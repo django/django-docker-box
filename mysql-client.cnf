@@ -1,0 +1,10 @@
+# Parallel test setup on MySQL and MariaDB runs `mysqldump` and `mysql` to
+# clone test databases. Debian Trixie's default-mysql-client is the
+# MariaDB version, which (since 11.4) requires verified TLS by default.
+#
+# The MariaDB and MySQL images being tested against may use self-signed
+# certificates or run without TLS. It's simplest to disable TLS verification
+# for these clients, which is reasonable since this runs in a private
+# docker-compose network.
+[client]
+skip-ssl

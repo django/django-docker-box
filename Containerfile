@@ -53,6 +53,8 @@ RUN --mount=type=cache,target=/root/.cache/uv <<EOF
     uv pip install --requirement=/django/requirements.txt --system
 EOF
 
+COPY mysql-client.cnf /etc/mysql/conf.d/django-docker-box.cnf
+
 COPY --chown=django:django entrypoint.bash /django/
 
 SHELL ["/bin/bash", "-c"]
