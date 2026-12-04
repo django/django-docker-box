@@ -1,5 +1,3 @@
----
-
 x-base: &base
   image: django-docker-box:${PYTHON_IMPLEMENTATION}-${PYTHON_VERSION}
   build:
