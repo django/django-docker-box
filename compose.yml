@@ -43,12 +43,17 @@ x-oracle-base: &oracle-base
     mode: global
   restart: unless-stopped
   healthcheck:
-    test: /opt/oracle/checkDBStatus.sh
+    test: >-
+      /opt/oracle/checkDBStatus.sh && (
+        printf "SELECT COUNT(*) FROM SESSION_ROLES WHERE ROLE = 'DBA';\n" |
+        sqlplus -s -L django/django@//localhost:1521/FREEPDB1 |
+        grep -q '^[[:space:]]*1[[:space:]]*$'
+      )
     interval: 5s
-    timeout: 5s
+    timeout: 10s
     retries: 3
-    start_period: 10s
-    start_interval: 1s
+    start_period: 120s
+    start_interval: 2s
   volumes:
     - ./startup-oracle.sql:/opt/oracle/scripts/startup/django.sql:ro
 
