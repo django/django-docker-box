@@ -76,6 +76,7 @@ x-postgresql-base: &postgresql-base
     -c fsync=off
     -c full_page_writes=off
     -c jit=off
+    -c max_locks_per_transaction=256
     -c max_replication_slots=0
     -c max_wal_senders=0
     -c max_wal_size=4096
