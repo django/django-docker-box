@@ -2,6 +2,8 @@
 
 ARG PYTHON_IMPLEMENTATION=python
 ARG PYTHON_VERSION=3.14
+ARG MYSQL_COMMUNITY_CLIENT_VERSION=26.10
+FROM docker.io/library/mysql:${MYSQL_COMMUNITY_CLIENT_VERSION} AS mysql-client
 FROM ${PYTHON_IMPLEMENTATION}:${PYTHON_VERSION}-slim-trixie
 
 LABEL org.opencontainers.image.authors="Django Software Foundation"
@@ -40,6 +42,9 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     xargs --arg-file=/django/packages.txt apt-get install --no-install-recommends --yes
 EOF
 
+COPY --from=mysql-client /usr/bin/mysql /usr/bin/mysqldump /opt/mysql-oracle/bin/
+RUN /opt/mysql-oracle/bin/mysql --version && /opt/mysql-oracle/bin/mysqldump --version
+
 # Install all Python requirements in a single command.
 COPY --chown=django:django requirements.txt /django/requirements/extra.txt
 COPY --chown=django:django --from=src tests/requirements/ /django/requirements/
@@ -53,7 +58,7 @@ RUN --mount=type=cache,target=/root/.cache/uv <<EOF
     uv pip install --requirement=/django/requirements.txt --system
 EOF
 
-COPY mysql-client.cnf /etc/mysql/conf.d/django-docker-box.cnf
+COPY --chown=django:django mariadb-client.cnf /django/
 
 COPY --chown=django:django entrypoint.bash /django/
 
