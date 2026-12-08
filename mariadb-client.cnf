@@ -1,0 +1,9 @@
+# Parallel test setup on MariaDB runs `mysqldump` and `mysql` to clone test
+# databases. Debian Trixie's default-mysql-client is the MariaDB version, which
+# since 11.4 requires verified TLS by default.
+#
+# MariaDB server < 11.4 doesn't implement "Zero-Configuration SSL." Disable
+# TLS verification until the minimum MariaDB version tested is 11.4, at which
+# point this code (and reference in settings.py) can be removed.
+[client]
+skip-ssl

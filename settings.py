@@ -34,6 +34,9 @@ def _build_databases_setting() -> dict[str, Any]:
                 },
             }
 
+        if "mariadb" in host:
+            entry["OPTIONS"] = {"read_default_file": "/django/mariadb-client.cnf"}
+
     return settings
 
 
