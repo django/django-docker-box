@@ -46,6 +46,33 @@ Tooling and test execution support for [Django][0] :unicorn:
    ```
 
 
+### Trying the Quickstart with Podman
+
+Podman support is experimental. The following workarounds were reported with
+Podman and podman-compose 1.6.0. On macOS, start your Podman machine before
+building the image.
+
+Build using Docker image format so Podman retains the Containerfile's
+`SHELL` setting, then run the SQLite checks:
+
+```console
+$ BUILDAH_FORMAT=docker podman-compose build sqlite
+$ podman-compose run --rm sqlite
+```
+
+If podman-compose reports that a dependency container does not exist,
+register the SQLite dependencies first, then retry:
+
+```console
+$ podman-compose up --no-start memcached-1 memcached-2 redis
+$ podman-compose run --rm sqlite
+```
+
+Other test services may also require their database container. See
+[issue #90](https://github.com/django/django-docker-box/issues/90) for the
+full compatibility discussion.
+
+
 ## Running Tests
 
 All of the test commands detailed below can be passed additional arguments that
